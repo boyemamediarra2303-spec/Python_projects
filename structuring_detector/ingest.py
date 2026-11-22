@@ -14,8 +14,8 @@ def load_transactions(path: str) -> list[Transaction]:
         #counting from 1 and loading the data 
         for row_num, row in enumerate(reader, start=1):
             try:
-                transaction = Transaction(row["transaction_id"], row["account_id"], row["counterparty"], row["timestamp"], int(row["amount"]))
+                transaction = Transaction.from_row(row)
                 transactions.append(transaction)
-            except Exception as e:
-                raise InvalidTransactionError("Invalid transaction data at row {row_num}: {row}. Error: {e}") from e
+            except InvalidTransactionError as e:
+                raise InvalidTransactionError(f"Invalid transaction data at row {row_num}: {e}") from e
     return transactions

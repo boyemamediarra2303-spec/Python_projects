@@ -1,6 +1,5 @@
 import math
 from exceptions import InvalidTransactionError
-from transaction import Transaction
 def parse_amount(text: str) -> float:
         # Remove any commas and convert to float
         if not isinstance(text,str):
@@ -26,7 +25,7 @@ def format_xof(amount):
         rounded_amount= round(amount)
         return f"{rounded_amount:,}".replace(",", " ") + " XOF"
 
-def group_by_account(transactions: list[Transaction]) -> dict[str, list[Transaction]]:
+def group_by_account(transactions):
     grouped_transactions = {}
     #Loop through the transactions and group them by account_id
     for transaction in transactions:
@@ -35,16 +34,16 @@ def group_by_account(transactions: list[Transaction]) -> dict[str, list[Transact
             grouped_transactions[account_id] = []
         grouped_transactions[account_id].append(transaction)
     return grouped_transactions
-def shared_counterparties(group_a: list[Transaction], group_b: list[Transaction]) -> set[str]:
+def shared_counterparties(group_a , group_b):
     counterparties_a = {transaction.counterparty for transaction in group_a}
     counterparties_b = {transaction.counterparty for transaction in group_b}
     return counterparties_a.intersection(counterparties_b)
-def top_accounts_by_volume(groups: dict[str, list[Transaction]], n: int) -> list[tuple[str, float]]:
+def top_accounts_by_volume(groups,n):
     account_volumes = {}
     #Calculate the total volume for each account
     for account_id, transactions in groups.items():
         total_volume = sum(transaction.amount for transaction in transactions)
         account_volumes[account_id] = total_volume
     #Sort the accounts by volume and return the top n
-        sorted_accounts = sorted(account_volumes.items(), key=lambda x: (-x[1], x[0]))
+    sorted_accounts = sorted(account_volumes.items(), key=lambda x: (-x[1], x[0]))
     return sorted_accounts[:n]
